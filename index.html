@@ -101,7 +101,21 @@
                 <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
                 <span>Estatísticas</span>
             </button>
+            <button onclick="switchTab('perfil')" data-nav="perfil" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+                <i data-lucide="user-circle" class="w-5 h-5"></i>
+                <span>Perfil</span>
+            </button>
         </nav>
+
+        <!-- Mini Card Perfil na Sidebar -->
+        <div onclick="switchTab('perfil')" class="mx-4 mb-3 p-3 rounded-xl bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-zinc-800 hover:border-emerald-500/40 cursor-pointer transition flex items-center gap-3">
+            <img id="sidebarAvatarImg" src="" alt="Avatar" class="hidden w-9 h-9 rounded-full object-cover border border-emerald-500/40 shrink-0">
+            <div id="sidebarAvatarInitials" class="w-9 h-9 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0">AT</div>
+            <div class="min-w-0 flex-1">
+                <p id="sidebarProfileName" class="text-xs font-bold truncate">Atleta IronTrack</p>
+                <p id="sidebarProfileStats" class="text-[11px] text-slate-400 dark:text-zinc-500 truncate">Configurar perfil</p>
+            </div>
+        </div>
 
         <div class="p-4 border-t border-slate-200 dark:border-zinc-800 space-y-2">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2">Backup & Dados</p>
@@ -144,6 +158,13 @@
                     <i data-lucide="sun" id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400"></i>
                     <i data-lucide="moon" id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
                     <span class="hidden sm:inline" id="themeLabel">Tema Claro</span>
+                </button>
+
+                <!-- Header Profile Chip -->
+                <button onclick="switchTab('perfil')" title="Meu Perfil" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 hover:ring-2 hover:ring-emerald-500/50 transition">
+                    <img id="headerAvatarImg" src="" alt="Avatar" class="hidden w-7 h-7 rounded-full object-cover">
+                    <div id="headerAvatarInitials" class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold text-[11px] flex items-center justify-center">AT</div>
+                    <span id="headerProfileName" class="hidden sm:inline text-xs font-semibold max-w-[110px] truncate">Atleta</span>
                 </button>
             </div>
         </header>
@@ -498,26 +519,153 @@
 
             </section>
 
+            <!-- ========================================== -->
+            <!-- SEÇÃO 5: PERFIL DO ATLETA                  -->
+            <!-- ========================================== -->
+            <section id="tab-perfil" class="tab-section hidden fade-in space-y-6">
+                
+                <!-- Card Superior: Avatar + Resumo Biométrico -->
+                <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-center gap-6">
+                    <div class="relative group shrink-0">
+                        <img id="profilePreviewImg" src="" alt="Foto de Perfil" class="hidden w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-emerald-500/30 shadow-lg">
+                        <div id="profilePreviewInitials" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold text-3xl flex items-center justify-center border-4 border-emerald-500/20 shadow-lg">
+                            AT
+                        </div>
+                        <label title="Alterar foto de perfil" class="absolute bottom-0 right-0 p-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-md cursor-pointer hover:scale-105 transition">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                            <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)">
+                        </label>
+                    </div>
+
+                    <div class="flex-1 text-center md:text-left space-y-2 w-full">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                            <div>
+                                <h2 id="profileDisplayHeaderName" class="text-xl sm:text-2xl font-extrabold tracking-tight">Atleta IronTrack</h2>
+                                <p id="profileDisplayGoal" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Objetivo: Hipertrofia</p>
+                            </div>
+                            <button type="button" id="removePhotoBtn" onclick="removeProfilePhoto()" class="hidden self-center md:self-auto px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-semibold transition">
+                                Remover Foto
+                            </button>
+                        </div>
+
+                        <!-- Indicadores Calculados Automaticamente -->
+                        <div class="grid grid-cols-3 gap-3 pt-2">
+                            <div class="bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 rounded-xl p-3">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">IMC</span>
+                                <span id="calcBmiValue" class="text-base sm:text-lg font-extrabold">--</span>
+                                <span id="calcBmiLabel" class="block text-[10px] text-slate-500 truncate">Informe peso e altura</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 rounded-xl p-3">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Massa Magra</span>
+                                <span id="calcLeanMassValue" class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400">--</span>
+                                <span class="block text-[10px] text-slate-500 truncate">Estimada via BF%</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 rounded-xl p-3">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Massa Gorda</span>
+                                <span id="calcFatMassValue" class="text-base sm:text-lg font-extrabold text-amber-500">--</span>
+                                <span class="block text-[10px] text-slate-500 truncate">Estimada via BF%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulário de Dados Pessoais e Medidas -->
+                <form id="profileForm" onsubmit="saveUserProfile(event)" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4 text-emerald-500"></i> Informações Pessoais & Composição Corporal
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2 lg:col-span-2">
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-zinc-300">Nome Completo ou Apelido *</label>
+                            <input type="text" id="profName" required placeholder="Ex: Lucas Almeida" oninput="updateProfileMetricsPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-zinc-300">Objetivo Principal</label>
+                            <select id="profGoal" onchange="updateProfileMetricsPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="Hipertrofia">Hipertrofia</option>
+                                <option value="Emagrecimento / Definição">Emagrecimento / Definição</option>
+                                <option value="Ganho de Força">Ganho de Força</option>
+                                <option value="Resistência & Condicionamento">Resistência & Condicionamento</option>
+                                <option value="Saúde e Bem-estar">Saúde e Bem-estar</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-zinc-300">Peso Atual (kg)</label>
+                            <input type="number" step="0.1" min="20" max="300" id="profWeight" placeholder="Ex: 78.5" oninput="updateProfileMetricsPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-zinc-300">Percentual de Gordura - BF (%)</label>
+                            <input type="number" step="0.1" min="2" max="70" id="profBf" placeholder="Ex: 14.5" oninput="updateProfileMetricsPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-zinc-300">Altura (cm)</label>
+                            <input type="number" step="1" min="100" max="250" id="profHeight" placeholder="Ex: 178" oninput="updateProfileMetricsPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-zinc-300">Idade (anos)</label>
+                            <input type="number" step="1" min="10" max="120" id="profAge" placeholder="Ex: 27" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-zinc-300">Sexo</label>
+                            <select id="profGender" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="">Prefiro não informar</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Feminino">Feminino</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-zinc-300">Observações / Medidas Extras (Opcional)</label>
+                            <textarea id="profNotes" rows="2" placeholder="Ex: Braço 39cm, Cintura 80cm, foco em progressão de carga nos básicos..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-400 cursor-pointer">
+                            <input type="checkbox" id="profAutoSyncWeight" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+                            <span>Sincronizar peso atual automaticamente ao salvar novos treinos</span>
+                        </label>
+                        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Salvar Perfil</span>
+                        </button>
+                    </div>
+                </form>
+
+            </section>
+
         </main>
     </div>
 
     <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 z-30 flex justify-around py-1.5 px-2">
-        <button onclick="switchTab('novo-treino')" data-nav="novo-treino" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-semibold transition">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 z-30 flex justify-around py-1.5 px-1">
+        <button onclick="switchTab('novo-treino')" data-nav="novo-treino" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-semibold transition">
             <i data-lucide="plus-circle" class="w-5 h-5 mb-0.5"></i>
             <span>Treinar</span>
         </button>
-        <button onclick="switchTab('historico')" data-nav="historico" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-semibold transition">
+        <button onclick="switchTab('historico')" data-nav="historico" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-semibold transition">
             <i data-lucide="history" class="w-5 h-5 mb-0.5"></i>
             <span>Histórico</span>
         </button>
-        <button onclick="switchTab('exercicios')" data-nav="exercicios" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-semibold transition">
+        <button onclick="switchTab('exercicios')" data-nav="exercicios" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-semibold transition">
             <i data-lucide="list-checks" class="w-5 h-5 mb-0.5"></i>
             <span>Exercícios</span>
         </button>
-        <button onclick="switchTab('estatisticas')" data-nav="estatisticas" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-semibold transition">
+        <button onclick="switchTab('estatisticas')" data-nav="estatisticas" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-semibold transition">
             <i data-lucide="bar-chart-3" class="w-5 h-5 mb-0.5"></i>
             <span>Evolução</span>
+        </button>
+        <button onclick="switchTab('perfil')" data-nav="perfil" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-semibold transition">
+            <i data-lucide="user-circle" class="w-5 h-5 mb-0.5"></i>
+            <span>Perfil</span>
         </button>
     </nav>
 
@@ -585,6 +733,7 @@
         const STORAGE_KEYS = {
             EXERCISES: 'irontrack_exercises_v1',
             WORKOUTS: 'irontrack_workouts_v1',
+            PROFILE: 'irontrack_profile_v1',
             THEME: 'irontrack_theme_v1'
         };
 
@@ -602,6 +751,18 @@
 
         let exercises = [];
         let workouts = [];
+        let userProfile = {
+            name: 'Atleta IronTrack',
+            photo: '',
+            weight: 78.8,
+            bf: 14.5,
+            height: 178,
+            age: 27,
+            gender: 'Masculino',
+            goal: 'Hipertrofia',
+            notes: '',
+            autoSyncWeight: true
+        };
         let currentWorkoutItems = []; // { uid, exerciseId, type: 'reps'|'time', sets: [{ value, weight }] }
         let editingWorkoutId = null;
         let charts = {}; // Instâncias do Chart.js
@@ -700,6 +861,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
             loadDataFromStorage();
+            updateProfileVisuals();
             populateAllMuscleSelects();
             initNewWorkoutForm();
             switchTab('novo-treino');
@@ -709,6 +871,7 @@
         function loadDataFromStorage() {
             const savedEx = localStorage.getItem(STORAGE_KEYS.EXERCISES);
             const savedWk = localStorage.getItem(STORAGE_KEYS.WORKOUTS);
+            const savedProf = localStorage.getItem(STORAGE_KEYS.PROFILE);
 
             if (!savedEx || !savedWk) {
                 const { seedExercises, seedWorkouts } = getDefaultSeedData();
@@ -725,6 +888,22 @@
                     exercises = seedExercises;
                     workouts = seedWorkouts;
                 }
+            }
+
+            if (savedProf) {
+                try {
+                    userProfile = { ...userProfile, ...JSON.parse(savedProf) };
+                } catch (e) {
+                    console.error('Erro ao ler perfil do LocalStorage:', e);
+                }
+            }
+        }
+
+        function persistData() {
+            localStorage.setItem(STORAGE_KEYS.EXERCISES, JSON.stringify(exercises));
+            localStorage.setItem(STORAGE_KEYS.WORKOUTS, JSON.stringify(workouts));
+            localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(userProfile));
+        }
             }
         }
 
@@ -769,7 +948,8 @@
                 'novo-treino': editingWorkoutId ? 'Editar Treino' : 'Novo Treino',
                 'historico': 'Histórico de Treinos',
                 'exercicios': 'Catálogo de Exercícios',
-                'estatisticas': 'Estatísticas e Evolução'
+                'estatisticas': 'Estatísticas e Evolução',
+                'perfil': 'Meu Perfil'
             };
 
             document.getElementById('pageTitle').textContent = titles[tabName] || 'IronTrack Pro';
@@ -791,8 +971,8 @@
             document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
                 const isTarget = btn.getAttribute('data-nav') === tabName;
                 btn.className = isTarget
-                    ? 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 transition'
-                    : 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-medium text-slate-500 dark:text-zinc-400 transition';
+                    ? 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 transition'
+                    : 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-medium text-slate-500 dark:text-zinc-400 transition';
             });
 
             // Triggers específicos por aba
@@ -807,6 +987,8 @@
             } else if (tabName === 'estatisticas') {
                 populateStatsExerciseSelect();
                 renderStatistics();
+            } else if (tabName === 'perfil') {
+                loadProfileIntoForm();
             }
 
             lucide.createIcons();
@@ -883,8 +1065,10 @@
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('workoutDate').value = today;
             
-            // Preencher último peso corporal registrado como conveniência
-            if (workouts.length > 0) {
+            // Preencher com o peso do perfil ou último peso corporal registrado
+            if (userProfile && userProfile.weight) {
+                document.getElementById('workoutBodyweight').value = userProfile.weight;
+            } else if (workouts.length > 0) {
                 const sorted = [...workouts].sort((a, b) => b.date.localeCompare(a.date));
                 document.getElementById('workoutBodyweight').value = sorted[0].bodyweight;
             }
@@ -942,7 +1126,8 @@
 
             const isIsometric = exerciseObj.name.toLowerCase().includes('prancha') || exerciseObj.name.toLowerCase().includes('isométric');
 
-            currentWorkoutItems.push({
+            // Adiciona no topo (unshift) para que os mais recentes fiquem em cima e o primeiro adicionado no extremo inferior
+            currentWorkoutItems.unshift({
                 uid: 'item-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
                 exerciseId: exId,
                 type: isIsometric ? 'time' : 'reps',
@@ -952,7 +1137,7 @@
             });
 
             renderCurrentWorkoutExercises();
-            showToast(`${exerciseObj.name} adicionado ao treino!`, 'info');
+            showToast(`${exerciseObj.name} adicionado no topo!`, 'info');
         }
 
         function removeExerciseFromWorkout(uid) {
@@ -1007,12 +1192,12 @@
             }
 
             placeholder.classList.add('hidden');
+            const totalItems = currentWorkoutItems.length;
             container.innerHTML = currentWorkoutItems.map((item, idx) => {
                 const ex = exercises.find(e => e.id === item.exerciseId) || { name: 'Exercício Removido', primaryMuscle: 'Geral' };
                 const isReps = item.type === 'reps';
-
-                const setsHtml = item.sets.map((s, sIdx) => `
-                    <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-zinc-950/80 p-2.5 rounded-xl border border-slate-200/70 dark:border-zinc-800">
+                // Ordem cronológica de adição (1º adicionado fica embaixo com #1, último adicionado fica no topo com #N)
+                const additionOrder = totalItems - idx;
                         <div class="col-span-2 sm:col-span-2 text-center">
                             <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">${sIdx + 1}ª</span>
                         </div>
@@ -1045,8 +1230,9 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-zinc-800">
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs font-extrabold text-emerald-500">#${idx + 1}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold">#${additionOrder}</span>
                                     <h3 class="font-bold text-base">${ex.name}</h3>
+                                    ${idx === 0 && totalItems > 1 ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">Recente</span>` : ''}
                                 </div>
                                 <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">
                                     ${ex.primaryMuscle}
@@ -1132,7 +1318,8 @@
                 return;
             }
 
-            const cleanedExercises = currentWorkoutItems.map(item => ({
+            // Reverte para salvar na ordem cronológica em que o usuário adicionou (1º adicionado primeiro)
+            const cleanedExercises = [...currentWorkoutItems].reverse().map(item => ({
                 exerciseId: item.exerciseId,
                 type: item.type,
                 sets: item.sets.map(s => ({
@@ -1163,6 +1350,12 @@
                     exercises: cleanedExercises
                 };
                 workouts.push(newWorkout);
+                
+                // Sincronizar peso atual do perfil se opção estiver ativa
+                if (userProfile.autoSyncWeight) {
+                    userProfile.weight = bodyweight;
+                    updateProfileVisuals();
+                }
                 showToast('Treino completo salvo com sucesso!');
             }
 
@@ -1182,7 +1375,8 @@
             document.getElementById('workoutBodyweight').value = wk.bodyweight;
             document.getElementById('workoutNotes').value = wk.notes || '';
 
-            currentWorkoutItems = wk.exercises.map(ex => ({
+            // Mantém o mais recente da sequência no topo ao editar
+            currentWorkoutItems = [...wk.exercises].reverse().map(ex => ({
                 uid: 'item-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
                 exerciseId: ex.exerciseId,
                 type: ex.type || 'reps',
@@ -1803,10 +1997,213 @@
         // ==========================================
         // EXPORTAR / IMPORTAR JSON
         // ==========================================
+        // LÓGICA 5: PERFIL DO ATLETA
+        // ==========================================
+        function getInitials(name) {
+            if (!name) return 'AT';
+            const parts = name.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function updateProfileVisuals() {
+            const name = userProfile.name || 'Atleta IronTrack';
+            const initials = getInitials(name);
+            const hasPhoto = Boolean(userProfile.photo);
+
+            // Header & Sidebar Avatars
+            const avatarPairs = [
+                { img: 'sidebarAvatarImg', init: 'sidebarAvatarInitials' },
+                { img: 'headerAvatarImg', init: 'headerAvatarInitials' },
+                { img: 'profilePreviewImg', init: 'profilePreviewInitials' }
+            ];
+
+            avatarPairs.forEach(pair => {
+                const imgEl = document.getElementById(pair.img);
+                const initEl = document.getElementById(pair.init);
+                if (!imgEl || !initEl) return;
+
+                if (hasPhoto) {
+                    imgEl.src = userProfile.photo;
+                    imgEl.classList.remove('hidden');
+                    initEl.classList.add('hidden');
+                } else {
+                    imgEl.classList.add('hidden');
+                    initEl.textContent = initials;
+                    initEl.classList.remove('hidden');
+                }
+            });
+
+            const sidebarName = document.getElementById('sidebarProfileName');
+            const sidebarStats = document.getElementById('sidebarProfileStats');
+            const headerName = document.getElementById('headerProfileName');
+            const displayHeaderName = document.getElementById('profileDisplayHeaderName');
+            const displayGoal = document.getElementById('profileDisplayGoal');
+            const removePhotoBtn = document.getElementById('removePhotoBtn');
+
+            if (sidebarName) sidebarName.textContent = name;
+            if (headerName) headerName.textContent = name.split(' ')[0];
+            if (displayHeaderName) displayHeaderName.textContent = name;
+            if (displayGoal) displayGoal.textContent = `Objetivo: ${userProfile.goal || 'Hipertrofia'}`;
+            if (removePhotoBtn) removePhotoBtn.classList.toggle('hidden', !hasPhoto);
+
+            if (sidebarStats) {
+                const parts = [];
+                if (userProfile.weight) parts.push(`${userProfile.weight} kg`);
+                if (userProfile.bf) parts.push(`BF ${userProfile.bf}%`);
+                sidebarStats.textContent = parts.length ? parts.join(' • ') : 'Configurar medidas';
+            }
+        }
+
+        function loadProfileIntoForm() {
+            document.getElementById('profName').value = userProfile.name || '';
+            document.getElementById('profGoal').value = userProfile.goal || 'Hipertrofia';
+            document.getElementById('profWeight').value = userProfile.weight || '';
+            document.getElementById('profBf').value = userProfile.bf || '';
+            document.getElementById('profHeight').value = userProfile.height || '';
+            document.getElementById('profAge').value = userProfile.age || '';
+            document.getElementById('profGender').value = userProfile.gender || '';
+            document.getElementById('profNotes').value = userProfile.notes || '';
+            document.getElementById('profAutoSyncWeight').checked = userProfile.autoSyncWeight !== false;
+
+            updateProfileVisuals();
+            updateProfileMetricsPreview();
+        }
+
+        function updateProfileMetricsPreview() {
+            const nameVal = document.getElementById('profName').value.trim() || 'Atleta IronTrack';
+            const goalVal = document.getElementById('profGoal').value;
+            const weight = parseFloat(document.getElementById('profWeight').value);
+            const bf = parseFloat(document.getElementById('profBf').value);
+            const heightCm = parseFloat(document.getElementById('profHeight').value);
+
+            document.getElementById('profileDisplayHeaderName').textContent = nameVal;
+            document.getElementById('profileDisplayGoal').textContent = `Objetivo: ${goalVal}`;
+            if (!userProfile.photo) {
+                document.getElementById('profilePreviewInitials').textContent = getInitials(nameVal);
+            }
+
+            // Cálculo IMC
+            const bmiEl = document.getElementById('calcBmiValue');
+            const bmiLabelEl = document.getElementById('calcBmiLabel');
+            if (!isNaN(weight) && weight > 0 && !isNaN(heightCm) && heightCm > 0) {
+                const heightM = heightCm / 100;
+                const bmi = weight / (heightM * heightM);
+                bmiEl.textContent = bmi.toFixed(1);
+                let status = 'Peso normal';
+                if (bmi < 18.5) status = 'Abaixo do peso';
+                else if (bmi >= 25 && bmi < 30) status = 'Sobrepeso';
+                else if (bmi >= 30) status = 'Obesidade';
+                bmiLabelEl.textContent = status;
+            } else {
+                bmiEl.textContent = '--';
+                bmiLabelEl.textContent = 'Informe peso e altura';
+            }
+
+            // Cálculo Massa Magra e Massa Gorda
+            const leanEl = document.getElementById('calcLeanMassValue');
+            const fatEl = document.getElementById('calcFatMassValue');
+            if (!isNaN(weight) && weight > 0 && !isNaN(bf) && bf >= 0 && bf < 100) {
+                const fatMass = weight * (bf / 100);
+                const leanMass = weight - fatMass;
+                leanEl.textContent = `${leanMass.toFixed(1)} kg`;
+                fatEl.textContent = `${fatMass.toFixed(1)} kg`;
+            } else {
+                leanEl.textContent = '--';
+                fatEl.textContent = '--';
+            }
+        }
+
+        function handleProfilePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Selecione um arquivo de imagem válido.', 'error');
+                return;
+            }
+
+            // Redimensionar via Canvas para economizar espaço no LocalStorage
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 256;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h) {
+                        if (w > maxSize) { h *= maxSize / w; w = maxSize; }
+                    } else {
+                        if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    userProfile.photo = canvas.toDataURL('image/jpeg', 0.85);
+                    persistData();
+                    updateProfileVisuals();
+                    showToast('Foto de perfil atualizada!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removeProfilePhoto() {
+            userProfile.photo = '';
+            persistData();
+            updateProfileVisuals();
+            showToast('Foto de perfil removida.', 'info');
+        }
+
+        function saveUserProfile(e) {
+            e.preventDefault();
+            const name = document.getElementById('profName').value.trim();
+            if (!name) {
+                showToast('Informe seu nome ou apelido.', 'error');
+                return;
+            }
+
+            const weightVal = parseFloat(document.getElementById('profWeight').value);
+            const bfVal = parseFloat(document.getElementById('profBf').value);
+            const heightVal = parseFloat(document.getElementById('profHeight').value);
+            const ageVal = parseInt(document.getElementById('profAge').value, 10);
+
+            userProfile = {
+                ...userProfile,
+                name,
+                goal: document.getElementById('profGoal').value,
+                weight: !isNaN(weightVal) && weightVal > 0 ? weightVal : '',
+                bf: !isNaN(bfVal) && bfVal >= 0 ? bfVal : '',
+                height: !isNaN(heightVal) && heightVal > 0 ? heightVal : '',
+                age: !isNaN(ageVal) && ageVal > 0 ? ageVal : '',
+                gender: document.getElementById('profGender').value,
+                notes: document.getElementById('profNotes').value.trim(),
+                autoSyncWeight: document.getElementById('profAutoSyncWeight').checked
+            };
+
+            persistData();
+            updateProfileVisuals();
+
+            // Atualiza campo de peso no formulário de Novo Treino se não estiver editando um treino antigo
+            if (!editingWorkoutId && userProfile.weight) {
+                document.getElementById('workoutBodyweight').value = userProfile.weight;
+            }
+
+            showToast('Perfil salvo com sucesso!');
+        }
+
+        // ==========================================
+        // EXPORTAR / IMPORTAR JSON
+        // ==========================================
         function exportData() {
             const payload = {
                 app: 'IronTrack Pro',
                 exportedAt: new Date().toISOString(),
+                profile: userProfile,
                 exercises,
                 workouts
             };
@@ -1833,9 +2230,14 @@
                     }
                     exercises = parsed.exercises;
                     workouts = parsed.workouts;
+                    if (parsed.profile && typeof parsed.profile === 'object') {
+                        userProfile = { ...userProfile, ...parsed.profile };
+                    }
                     persistData();
                     
                     // Atualizar UI ativa
+                    updateProfileVisuals();
+                    loadProfileIntoForm();
                     populateWorkoutExerciseSelect();
                     populateHistoryFilters();
                     populateStatsExerciseSelect();
@@ -1844,7 +2246,7 @@
                     if (!document.getElementById('tab-estatisticas').classList.contains('hidden')) {
                         renderStatistics();
                     }
-                    showToast('Dados importados e restaurados com sucesso!');
+                    showToast('Dados e perfil importados com sucesso!');
                 } catch (err) {
                     showToast('Arquivo JSON inválido ou corrompido.', 'error');
                 }
