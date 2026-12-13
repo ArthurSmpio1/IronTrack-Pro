@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ex-1",
+    "name": "Supino Reto",
+    "muscleGroup": "peito",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "ex-2",
+    "name": "Agachamento Livre",
+    "muscleGroup": "pernas",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "ex-3",
+    "name": "Levantamento Terra",
+    "muscleGroup": "costas",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "ex-4",
+    "name": "Desenvolvimento Militar",
+    "muscleGroup": "ombros",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "ex-5",
+    "name": "Rosca Direta",
+    "muscleGroup": "biceps",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "ex-6",
+    "name": "Tríceps Testa",
+    "muscleGroup": "triceps",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "ex-7",
+    "name": "Remada Curvada",
+    "muscleGroup": "costas",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "ex-8",
+    "name": "Leg Press",
+    "muscleGroup": "pernas",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+]
